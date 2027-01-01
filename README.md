@@ -10,7 +10,7 @@ A personal portfolio site with an Editorial Minimalism aesthetic for a Senior Da
 - **Content**: [MDX](https://mdxjs.com/) with YAML frontmatter
 - **Syntax Highlighting**: [rehype-pretty-code](https://github.com/rehype-pretty-code/rehype-pretty-code) + [Shiki](https://shiki.style/)
 - **Testing**: [Playwright](https://playwright.dev/) (E2E)
-- **Deployment**: Docker + nginx
+- **Deployment**: nginx on [Unikraft Cloud](https://unikraft.com/), published by GitHub Actions
 
 ## Features
 
@@ -52,7 +52,7 @@ pnpm build
 
 ### Other Scripts
 
-- `pnpm start`: Run the production build locally (note: with `output: 'export'`, use Docker for production serving)
+- `pnpm start`: Not used (`next start` does not support `output: 'export'`)
 - `pnpm lint`: Run ESLint check
 - `pnpm lint:fix`: Run ESLint and apply fixes
 - `pnpm format`: Run Prettier and apply fixes
@@ -110,19 +110,36 @@ The portfolio currently highlights a single interactive project demo.
 
 ## Deployment
 
-This project exports as a static site and is served via nginx in Docker.
+The site is a static export (`out/`), served by nginx on Unikraft Cloud (metro `fra`).
+Local Docker is not needed: GitHub's runner builds the `Dockerfile`.
 
-### Build and Run
-
-```bash
-docker build -t pavanastasiadis-dev .
-docker run -p 8080:80 pavanastasiadis-dev
+```
+push to main -> run Publish -> build image -> push to registry -> rollout -> check site
 ```
 
-Open [http://localhost:8080](http://localhost:8080) to see the site.
+### Publish
 
-### Production Notes
+1. Push to `main`. This alone does not publish.
+2. On GitHub, open **Actions > Publish > Run workflow** and leave `image` empty.
 
-- The site is statically exported at build time (`pnpm build` produces `out/`)
-- nginx serves the static files with gzip compression and security headers
-- `pnpm start` (`next start`) is not used — the Docker container handles serving
+The rollout starts the new instance, then deletes the old one. The domains belong to the service
+group, not the instance, so they stay.
+
+### Roll Back
+
+Each run's summary shows the image that was live before it. Run **Publish** again with that value
+(`pav-anastasiadis/website@sha256:...`) as `image`.
+
+### Setup
+
+The workflow needs a Unikraft Cloud API token in the repository secret `UKC_TOKEN`
+(**Settings > Secrets and variables > Actions**).
+
+### Files
+
+- `.github/workflows/publish.yml`: Publish workflow and instance settings (memory, scale-to-zero)
+- `Kraftfile`: Unikraft image definition
+- `Dockerfile`: Builds the site and collects the nginx files; the `Kraftfile` needs it
+- `rootfs/etc/nginx/nginx.conf`: Compression, caching and security headers
+
+Publish from the workflow, not from Windows: Git's line-ending conversion changes some files there.
