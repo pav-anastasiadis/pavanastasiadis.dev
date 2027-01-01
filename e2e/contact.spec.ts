@@ -56,7 +56,7 @@ test.describe('Contact', () => {
     test('contact-email has mailto href', async ({ page }) => {
       await page.goto('/contact');
       const link = page.locator('[data-testid="contact-email"]');
-      await expect(link).toHaveAttribute('href', 'mailto:pav@example.com');
+      await expect(link).toHaveAttribute('href', 'mailto:email@pavanastasiadis.dev');
     });
   });
 
