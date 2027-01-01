@@ -4,6 +4,7 @@ export interface ProjectMeta {
   description: string;
   tags: string[];
   image?: string;
+  demo?: { href: string; note?: string };
   url?: string;
   repo?: string;
 }

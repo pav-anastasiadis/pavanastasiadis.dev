@@ -46,4 +46,25 @@ test.describe('Projects', () => {
       );
     });
   });
+
+  test.describe('Skyboard demo', () => {
+    test('opens from the project page and draws with a mouse', async ({ page }) => {
+      await page.goto('/projects/skyboard');
+      const [demo] = await Promise.all([
+        page.waitForEvent('popup'),
+        page.locator('[data-testid="demo-link"]').click(),
+      ]);
+      await expect(demo.getByLabel('Drawing tools')).toBeVisible();
+
+      const board = demo.locator('#board');
+      const blank = await board.screenshot();
+
+      await demo.mouse.move(300, 200);
+      await demo.mouse.down();
+      await demo.mouse.move(600, 350, { steps: 10 });
+      await demo.mouse.up();
+
+      await expect.poll(async () => (await board.screenshot()).equals(blank)).toBe(false);
+    });
+  });
 });

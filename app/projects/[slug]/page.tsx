@@ -65,7 +65,23 @@ export default async function ProjectDetailPage({ params }: Props) {
           {project.description}
         </p>
 
-        <div className="flex flex-col md:flex-row gap-6">
+        <div className="flex flex-col md:flex-row gap-6 items-start md:items-baseline">
+          {project.demo && (
+            <div className="flex flex-col items-start gap-2">
+              <a
+                href={project.demo.href}
+                target="_blank"
+                rel="noreferrer"
+                data-testid="demo-link"
+                className="bg-gradient-to-br from-primary to-primary-dim text-on-primary rounded-md px-6 py-3 text-sm font-medium inline-block transition-transform hover:-translate-y-0.5"
+              >
+                Try it &rarr;
+              </a>
+              {project.demo.note && (
+                <p className="text-on-surface-variant text-xs">{project.demo.note}</p>
+              )}
+            </div>
+          )}
           {project.repo && (
             <a
               href={project.repo}

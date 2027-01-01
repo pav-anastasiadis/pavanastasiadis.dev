@@ -57,6 +57,7 @@ pnpm build
 - `pnpm format`: Run Prettier and apply fixes
 - `pnpm format:check`: Check if files are formatted correctly
 - `pnpm test:e2e`: Run Playwright E2E tests
+- `pnpm update:skyboard`: Rebuild the Skyboard demo from `../whiteboard` into `public/skyboard/`
 
 ## Project Structure
 
@@ -101,6 +102,7 @@ Edit `content/projects.ts` and add a new project object to the `projects` array:
   title: 'My Project',
   description: 'Project description...',
   tags: ['react', 'typescript'],
+  demo: { href: '/my-project/index.html' }, // Optional: static page in public/my-project/
   repo: 'https://github.com/pav-anastasiadis/my-project',
 }
 ```

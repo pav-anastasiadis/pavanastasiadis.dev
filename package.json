@@ -11,6 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",
+    "update:skyboard": "node scripts/update-skyboard.mjs",
     "prepare": "husky"
   },
   "lint-staged": {
