@@ -17,9 +17,9 @@ test.describe('Resume', () => {
       await expect(page.locator('text=Experience')).toBeVisible();
     });
 
-    test('resume page shows Senior Data Engineer job', async ({ page }) => {
+    test('resume page shows current job', async ({ page }) => {
       await page.goto('/resume');
-      await expect(page.locator('text=Senior Data Engineer')).toBeVisible();
+      await expect(page.locator('text=Supervisor Development & Analytics')).toBeVisible();
     });
 
     test('resume page shows Skills & Technologies section', async ({ page }) => {

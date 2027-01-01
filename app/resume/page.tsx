@@ -1,3 +1,30 @@
+// Keep in step with public/resume.pdf.
+const SKILL_GROUPS = [
+  {
+    label: 'Programming',
+    skills: ['Python', 'JavaScript (Node.js, Express)', 'C# (working knowledge)'],
+  },
+  {
+    label: 'Cloud',
+    skills: [
+      'Azure Functions',
+      'Durable Functions',
+      'Data Factory',
+      'Synapse',
+      'Storage',
+      'Key Vault',
+      'Entra ID',
+    ],
+  },
+  {
+    label: 'Integration',
+    skills: ['REST APIs', 'Webhooks', 'OAuth 2.0', 'PSD2 / open banking', 'MCP'],
+  },
+  { label: 'Data & BI', skills: ['Power BI', 'Microsoft Fabric APIs'] },
+  { label: 'Delivery', skills: ['Azure DevOps', 'CI/CD (YAML)', 'Bicep', 'pytest'] },
+  { label: 'Languages', skills: ['English (C2)', 'Greek (native)', 'Dutch (B1)'] },
+];
+
 export default function ResumePage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-20" data-testid="resume-content">
@@ -25,33 +52,39 @@ export default function ResumePage() {
           <div className="flex flex-col gap-6">
             <div className="bg-surface-container-low rounded-sm p-8">
               <h3 className="text-lg font-semibold text-on-surface">
-                Staff Development &amp; Analytics
+                Supervisor Development &amp; Analytics
               </h3>
               <p className="text-sm text-on-surface-variant mb-4">
-                @ CROP / Amersfoort, NL, Mar 2022 &ndash; Present
+                @ CROP / Amersfoort, NL, Mar 2022 &ndash; Present (supervisor since 2026)
               </p>
               <ul className="list-disc pl-6 space-y-2">
                 <li className="text-base text-on-surface-variant leading-relaxed">
-                  Own architecture and operation of Azure-based data integration platform in a
-                  regulated financial environment
+                  Scope solutions directly with external clients and internal auditors, then onboard
+                  and support them on bank, accounting and dashboard integrations
                 </li>
                 <li className="text-base text-on-surface-variant leading-relaxed">
-                  Design and implement Python-based data services and API integrations (PSD2 / open
-                  banking, accounting systems), orchestrated via Azure Data Factory and Synapse
-                  pipelines
+                  Built an API that provisions client Power BI workspaces, deploys dashboards and
+                  manages access
                 </li>
                 <li className="text-base text-on-surface-variant leading-relaxed">
-                  Achieved a 10.5&times; performance improvement, reducing runtime from 3.5 hours to
-                  20 minutes, and reduced Azure costs through incremental loading, architectural
-                  refactoring, and performance tuning
+                  Built the Exact Online integration: a sync that resumes where it stopped on large
+                  ledgers, and a write API that prevents duplicate records when requests are retried
                 </li>
                 <li className="text-base text-on-surface-variant leading-relaxed">
-                  Introduced DevOps practices including Azure DevOps CI/CD (YAML) and Bicep IaC,
-                  standardizing deployments and improving delivery reliability
+                  Built the PSD2 open banking integration: client onboarding, consent, balances and
+                  transactions
                 </li>
                 <li className="text-base text-on-surface-variant leading-relaxed">
-                  Mentor junior engineers; define coding standards, tooling, and architectural
-                  guidelines
+                  Built an MCP server that gives AI assistants read-only access to logs of approved
+                  applications only
+                </li>
+                <li className="text-base text-on-surface-variant leading-relaxed">
+                  Cut a pipeline&rsquo;s runtime from 3.5 hours to 20 minutes (10.5&times;) and
+                  lowered Azure costs through incremental loading and refactoring
+                </li>
+                <li className="text-base text-on-surface-variant leading-relaxed">
+                  Introduced CI/CD (Azure DevOps, YAML) and infrastructure as code (Bicep); mentor
+                  junior engineers and set coding standards
                 </li>
               </ul>
             </div>
@@ -65,8 +98,8 @@ export default function ResumePage() {
               </p>
               <ul className="list-disc pl-6 space-y-2">
                 <li className="text-base text-on-surface-variant leading-relaxed">
-                  Built dashboards and KPI reporting to support supplier management, sales analysis,
-                  and operational decision-making
+                  Built dashboards and KPI reports for supplier management, sales analysis and
+                  operational decisions
                 </li>
                 <li className="text-base text-on-surface-variant leading-relaxed">
                   Used data analysis and market research to support supply-chain strategy and
@@ -79,33 +112,23 @@ export default function ResumePage() {
 
         <section>
           <h2 className="text-2xl font-semibold text-on-surface mb-6">Skills &amp; Technologies</h2>
-          <div className="flex flex-wrap gap-3">
-            {[
-              'Python 3',
-              'JavaScript / Node.js',
-              'SQL & KQL',
-              'Azure Data Factory',
-              'Azure Synapse',
-              'Azure Functions',
-              'Azure Storage',
-              'Azure DevOps & CI/CD',
-              'Bicep IaC',
-              'Power BI',
-              'REST APIs & Webhooks',
-              'C# / .NET 8',
-              'Next.js',
-              'Tailwind CSS',
-              'Git',
-              'Linux / CLI',
-            ].map((skill) => (
-              <span
-                key={skill}
-                className="bg-surface-container-low text-on-surface px-3 py-1 rounded-full text-sm"
-              >
-                {skill}
-              </span>
+          <dl className="flex flex-col gap-6">
+            {SKILL_GROUPS.map(({ label, skills }) => (
+              <div key={label}>
+                <dt className="text-sm text-on-surface-variant mb-2">{label}</dt>
+                <dd className="flex flex-wrap gap-3">
+                  {skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="bg-surface-container-low text-on-surface px-3 py-1 rounded-full text-sm"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </section>
 
         <section>
