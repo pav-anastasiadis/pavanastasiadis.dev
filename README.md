@@ -62,7 +62,6 @@ pnpm build
 ## Project Structure
 
 - `app/`: Next.js App Router pages, global styles and browser tab icons (`favicon.ico`, `icon.svg`, `apple-icon.png`)
-- `assets/logo/`: Logo source files, not published
 - `components/`: React components for the editorial UI
 - `content/`: Static content
   - `blog/`: MDX files for blog posts
