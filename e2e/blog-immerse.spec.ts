@@ -4,7 +4,7 @@ test.describe('Blog Immerse Mode', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('https://w.soundcloud.com/**', (route) => route.abort());
     await page.goto('/blog');
-    await page.evaluate(() => localStorage.removeItem('blog-immerse'));
+    await page.evaluate(() => sessionStorage.removeItem('blog-immerse'));
   });
 
   test.describe('Toggle button rendering', () => {
@@ -116,7 +116,7 @@ test.describe('Blog Immerse Mode', () => {
     });
   });
 
-  test.describe('localStorage persistence', () => {
+  test.describe('sessionStorage persistence', () => {
     const mockSCScript = `
       window.__scMock = { playCalled: false, pauseCalled: false, seekToMs: null, setVolumeCalled: false };
 
@@ -166,11 +166,11 @@ test.describe('Blog Immerse Mode', () => {
       };
     `;
 
-    test('localStorage persistence — active state survives reload', async ({ page }) => {
+    test('sessionStorage persistence — active state survives reload', async ({ page }) => {
       await page.addInitScript({ content: mockSCScript });
       // Navigate to /blog with the SC mock active (addInitScript persists for subsequent navigations)
       await page.goto('/blog');
-      await page.evaluate(() => localStorage.removeItem('blog-immerse'));
+      await page.evaluate(() => sessionStorage.removeItem('blog-immerse'));
 
       await page.locator('[data-testid="immerse-toggle"]').click();
       await expect(page.locator('[data-testid="immerse-wrapper"]')).toHaveAttribute(
@@ -189,11 +189,11 @@ test.describe('Blog Immerse Mode', () => {
       );
     });
 
-    test('localStorage persistence — inactive after exit survives reload', async ({ page }) => {
+    test('sessionStorage persistence — inactive after exit survives reload', async ({ page }) => {
       await page.addInitScript({ content: mockSCScript });
       // Navigate to /blog with the SC mock active
       await page.goto('/blog');
-      await page.evaluate(() => localStorage.removeItem('blog-immerse'));
+      await page.evaluate(() => sessionStorage.removeItem('blog-immerse'));
 
       const toggle = page.locator('[data-testid="immerse-toggle"]');
       await toggle.click();
@@ -209,13 +209,13 @@ test.describe('Blog Immerse Mode', () => {
       );
     });
 
-    test('localStorage stores correct v2 shape when toggle is turned off', async ({ page }) => {
+    test('sessionStorage stores correct v2 shape when toggle is turned off', async ({ page }) => {
       const toggle = page.locator('[data-testid="immerse-toggle"]');
       await toggle.click();
       await toggle.click();
 
       const stored = await page.evaluate(() => {
-        const raw = localStorage.getItem('blog-immerse');
+        const raw = sessionStorage.getItem('blog-immerse');
         return raw ? JSON.parse(raw) : null;
       });
       expect(stored).not.toBeNull();
@@ -224,7 +224,7 @@ test.describe('Blog Immerse Mode', () => {
       expect(typeof stored.position).toBe('number');
     });
 
-    test('localStorage persistence — visual state restores even when SoundCloud is blocked', async ({
+    test('sessionStorage persistence — visual state restores even when SoundCloud is blocked', async ({
       page,
     }) => {
       await page.locator('[data-testid="immerse-toggle"]').click();
@@ -246,7 +246,7 @@ test.describe('Blog Immerse Mode', () => {
     test('audio state persists across Blog→Home→Blog navigation', async ({ page }) => {
       await page.addInitScript({ content: mockSCScript });
       await page.goto('/blog');
-      await page.evaluate(() => localStorage.removeItem('blog-immerse'));
+      await page.evaluate(() => sessionStorage.removeItem('blog-immerse'));
       await page.locator('[data-testid="immerse-toggle"]').click();
       await expect(page.locator('[data-testid="immerse-wrapper"]')).toHaveAttribute(
         'data-immerse-active',
@@ -261,9 +261,35 @@ test.describe('Blog Immerse Mode', () => {
       );
     });
 
-    test('old localStorage format (no version) is ignored on load', async ({ page }) => {
+    test('active state survives in-site links', async ({ page }) => {
+      await page.locator('[data-testid="immerse-toggle"]').click();
+
+      await page.locator('[data-testid="nav-projects"]').click();
+      await expect(page).toHaveURL('/projects');
+      await page.locator('[data-testid="nav-blog"]').click();
+
+      await expect(page.locator('[data-testid="immerse-wrapper"]')).toHaveAttribute(
+        'data-immerse-active',
+        'true'
+      );
+    });
+
+    test('a new tab starts inactive', async ({ page, context }) => {
+      await page.locator('[data-testid="immerse-toggle"]').click();
+      await expect(page.locator('[data-testid="immerse-overlay"]')).toBeVisible();
+
+      const newTab = await context.newPage();
+      await newTab.route('https://w.soundcloud.com/**', (route) => route.abort());
+      await newTab.goto('/blog');
+
+      // Saved state is read after hydration, so give it time to (wrongly) apply.
+      await newTab.waitForTimeout(1000);
+      await expect(newTab.locator('[data-testid="immerse-overlay"]')).toHaveCount(0);
+    });
+
+    test('old sessionStorage format (no version) is ignored on load', async ({ page }) => {
       await page.addInitScript(() => {
-        localStorage.setItem('blog-immerse', JSON.stringify({ active: true, time: 42 }));
+        sessionStorage.setItem('blog-immerse', JSON.stringify({ active: true, time: 42 }));
       });
       await page.goto('/blog');
       await expect(page.locator('[data-testid="immerse-wrapper"]')).not.toHaveAttribute(

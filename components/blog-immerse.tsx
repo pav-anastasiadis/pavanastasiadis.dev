@@ -46,9 +46,10 @@ const STORAGE_KEY = 'blog-immerse';
 const SOUNDCLOUD_TRACK_URL = 'https://soundcloud.com/richarddjames/xtal';
 const SAVE_INTERVAL_MS = 1000;
 
+// sessionStorage survives reloads and navigation, and clears when the tab closes.
 function readPref(): BlogImmersePreference | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = sessionStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, unknown>;
       if (parsed.version === 2) return parsed as unknown as BlogImmersePreference;
@@ -61,7 +62,7 @@ function readPref(): BlogImmersePreference | null {
 
 function writePref(pref: Omit<BlogImmersePreference, 'version'>) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, ...pref }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, ...pref }));
   } catch (error) {
     console.warn('[BlogImmerse] Failed to write preference:', error);
   }
@@ -80,7 +81,6 @@ export default function BlogImmerse({ children, mode = 'spotlight' }: BlogImmers
   const lastKnownPositionRef = useRef<number>(0);
   const saveIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pendingResumeRef = useRef<number | false>(false);
-  const isTabClosingRef = useRef(false);
 
   const stopSaveInterval = useCallback(() => {
     if (saveIntervalRef.current !== null) {
@@ -163,7 +163,7 @@ export default function BlogImmerse({ children, mode = 'spotlight' }: BlogImmers
       if (widget) {
         try {
           const pref = readPref();
-          if (pref?.active && !isTabClosingRef.current) {
+          if (pref?.active) {
             writePref({ active: true, position: lastKnownPositionRef.current });
           }
         } catch (error) {
@@ -199,15 +199,6 @@ export default function BlogImmerse({ children, mode = 'spotlight' }: BlogImmers
       setIsImmersed(true);
       pendingResumeRef.current = pref.position;
     }
-  }, []);
-
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      isTabClosingRef.current = true;
-      writePref({ active: false, position: 0 });
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, []);
 
   useEffect(() => {
