@@ -2,12 +2,11 @@ import type { ProjectMeta } from '@/lib/projects';
 
 export const projects: ProjectMeta[] = [
   {
-    slug: 'pixel-canvas',
-    title: 'Pixel Canvas',
+    slug: 'skyboard',
+    title: 'Skyboard',
     description:
-      'An interactive pixel art canvas built with the HTML5 Canvas API. Draw pixel-by-pixel with color selection and fill tools.',
-    tags: ['canvas', 'interactive', 'typescript'],
-    demoAvailable: true,
-    repo: 'https://github.com/pav-anastasiadis/pixel-canvas',
+      'A whiteboard for handwritten notes, made for a pen on a Surface laptop. I built it after Microsoft Whiteboard went online-only. It has an endless canvas, pressure-sensitive pens, layers, sticky notes and rulers, and runs in the browser or as a desktop app.',
+    tags: ['typescript', 'rust', 'tauri', 'canvas'],
+    repo: 'https://github.com/pav-anastasiadis/Skyboard',
   },
 ];

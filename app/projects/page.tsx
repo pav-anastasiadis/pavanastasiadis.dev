@@ -30,12 +30,7 @@ export default function ProjectsPage() {
             data-testid="project-card"
             className="bg-surface-container-lowest p-8 rounded-sm hover:ambient-shadow transition-shadow flex flex-col"
           >
-            <div className="flex justify-between items-start mb-4">
-              <h2 className="text-lg text-on-surface font-semibold">{project.title}</h2>
-              {project.demoAvailable && (
-                <span className="text-primary text-xs font-medium">VIEW DEMO</span>
-              )}
-            </div>
+            <h2 className="text-lg text-on-surface font-semibold mb-4">{project.title}</h2>
 
             <p className="text-on-surface-variant mb-6 flex-grow">{project.description}</p>
 

@@ -43,7 +43,7 @@ test.describe('Mobile Viewport', () => {
 
     test('project detail page loads on mobile', async ({ page }) => {
       await page.setViewportSize(MOBILE_VIEWPORT);
-      await page.goto('/projects/pixel-canvas');
+      await page.goto('/projects/skyboard');
       await expect(page.locator('[data-testid="project-title"]')).toBeVisible();
       await expect(page.locator('[data-testid="project-description"]')).toBeVisible();
     });

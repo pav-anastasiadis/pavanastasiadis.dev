@@ -16,7 +16,6 @@ A personal portfolio site with an Editorial Minimalism aesthetic for a Senior Da
 
 - 5 core pages: `/` (About), `/projects`, `/blog`, `/resume`, `/contact`
 - MDX blog with syntax highlighting and automatic RSS feed generation at `/rss.xml` (currently empty)
-- 1 interactive project demo at `/projects/[slug]/demo`
 - Clean Editorial Minimalism styling with warm off-white surfaces and muted blue accents
 - Data engineer-focused content and case studies
 - Strict ESLint and Prettier configuration with Husky git hooks
@@ -102,12 +101,9 @@ Edit `content/projects.ts` and add a new project object to the `projects` array:
   title: 'My Project',
   description: 'Project description...',
   tags: ['react', 'typescript'],
-  demoAvailable: true, // If true, create demo in app/projects/[slug]/demo/
   repo: 'https://github.com/pav-anastasiadis/my-project',
 }
 ```
-
-The portfolio currently highlights a single interactive project demo.
 
 ## Deployment
 

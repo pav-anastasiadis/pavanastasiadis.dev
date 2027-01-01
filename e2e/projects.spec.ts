@@ -22,38 +22,28 @@ test.describe('Projects', () => {
   });
 
   test.describe('Project detail pages', () => {
-    test('pixel-canvas detail shows title', async ({ page }) => {
-      await page.goto('/projects/pixel-canvas');
+    test('skyboard detail shows title', async ({ page }) => {
+      await page.goto('/projects/skyboard');
       const title = page.locator('[data-testid="project-title"]');
       await expect(title).toBeVisible();
-      await expect(title).toContainText('Pixel Canvas');
+      await expect(title).toContainText('Skyboard');
     });
 
-    test('pixel-canvas detail shows description', async ({ page }) => {
-      await page.goto('/projects/pixel-canvas');
+    test('skyboard detail shows description', async ({ page }) => {
+      await page.goto('/projects/skyboard');
       const desc = page.locator('[data-testid="project-description"]');
       await expect(desc).toBeVisible();
-      await expect(desc).toContainText('pixel art canvas');
+      await expect(desc).toContainText('whiteboard for handwritten notes');
     });
 
-    test('pixel-canvas detail shows demo-link (demoAvailable: true)', async ({ page }) => {
-      await page.goto('/projects/pixel-canvas');
-      const demoLink = page.locator('[data-testid="demo-link"]');
-      await expect(demoLink).toBeVisible();
-      await expect(demoLink).toHaveAttribute('href', '/projects/pixel-canvas/demo');
-    });
-  });
-
-  test.describe('Demo page', () => {
-    test('pixel-canvas demo page shows demo-container', async ({ page }) => {
-      await page.goto('/projects/pixel-canvas/demo');
-      await expect(page.locator('[data-testid="demo-container"]')).toBeVisible();
-    });
-
-    test('pixel-canvas demo page loads demo-interactive after dynamic import', async ({ page }) => {
-      await page.goto('/projects/pixel-canvas/demo');
-      await page.waitForSelector('[data-testid="demo-interactive"]', { timeout: 10000 });
-      await expect(page.locator('[data-testid="demo-interactive"]')).toBeVisible();
+    test('skyboard detail links to its GitHub repo', async ({ page }) => {
+      await page.goto('/projects/skyboard');
+      const repoLink = page.locator('[data-testid="repo-link"]');
+      await expect(repoLink).toBeVisible();
+      await expect(repoLink).toHaveAttribute(
+        'href',
+        'https://github.com/pav-anastasiadis/Skyboard'
+      );
     });
   });
 });

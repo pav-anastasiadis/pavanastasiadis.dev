@@ -65,39 +65,28 @@ export default async function ProjectDetailPage({ params }: Props) {
           {project.description}
         </p>
 
-        <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
-          {project.demoAvailable && (
-            <Link
-              href={`/projects/${project.slug}/demo`}
-              data-testid="demo-link"
-              className="bg-gradient-to-br from-primary to-primary-dim text-on-primary rounded-md px-6 py-3 text-sm font-medium inline-block transition-transform hover:-translate-y-0.5"
+        <div className="flex flex-col md:flex-row gap-6">
+          {project.repo && (
+            <a
+              href={project.repo}
+              target="_blank"
+              rel="noreferrer"
+              data-testid="repo-link"
+              className="text-primary underline hover:text-primary-dim transition-colors text-sm"
             >
-              Launch Demo &rarr;
-            </Link>
+              View on GitHub
+            </a>
           )}
-
-          <div className="flex flex-col gap-2 ml-auto text-right">
-            {project.repo && (
-              <a
-                href={project.repo}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary underline hover:text-primary-dim transition-colors text-sm"
-              >
-                View Source
-              </a>
-            )}
-            {project.url && (
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary underline hover:text-primary-dim transition-colors text-sm"
-              >
-                External Link
-              </a>
-            )}
-          </div>
+          {project.url && (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary underline hover:text-primary-dim transition-colors text-sm"
+            >
+              External Link
+            </a>
+          )}
         </div>
       </div>
     </main>
