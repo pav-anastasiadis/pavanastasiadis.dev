@@ -87,7 +87,16 @@ test.describe('Blog Immerse Mode', () => {
     });
 
     test('iframe has required src params', async ({ page }) => {
-      const iframe = page.locator('[data-testid="immerse-audio-iframe"]');
+      // The player loads only after the SoundCloud script.
+      await page.route('https://w.soundcloud.com/player/api.js', (route) =>
+        route.fulfill({
+          contentType: 'text/javascript',
+          body: 'window.SC = { Widget: () => ({ bind() {}, unbind() {} }) };',
+        })
+      );
+      await page.goto('/blog');
+
+      const iframe = page.locator('[data-testid="immerse-audio-iframe"][src]');
       const src = await iframe.getAttribute('src');
       expect(src).toContain('w.soundcloud.com/player');
       expect(src).toContain('richarddjames');
@@ -113,6 +122,37 @@ test.describe('Blog Immerse Mode', () => {
         return { top: r.top };
       });
       expect(rect.top).toBeLessThan(100);
+    });
+  });
+
+  test.describe('Audio loading', () => {
+    // The real player announces "ready" once. This stand-in does the same.
+    const PLAYER_PAGE = '<script>parent.postMessage("ready", "*")</script>';
+    const PLAYER_API = `
+      const handlers = {};
+      addEventListener('message', (event) => event.data === 'ready' && handlers.ready?.());
+      window.SC = { Widget: () => ({
+        bind: (name, handler) => { handlers[name] = handler; },
+        unbind: (name) => { delete handlers[name]; },
+        play: () => { document.body.dataset.played = 'true'; },
+        pause() {}, seekTo() {}, setVolume() {},
+      }) };
+    `;
+    const API_DELAY_MS = 1500;
+
+    test('plays when the SoundCloud script loads late', async ({ page }) => {
+      await page.route('https://w.soundcloud.com/player/?**', (route) =>
+        route.fulfill({ contentType: 'text/html', body: PLAYER_PAGE })
+      );
+      await page.route('https://w.soundcloud.com/player/api.js', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, API_DELAY_MS));
+        await route.fulfill({ contentType: 'text/javascript', body: PLAYER_API });
+      });
+
+      await page.goto('/blog');
+      await page.locator('[data-testid="immerse-toggle"]').click();
+
+      await expect(page.locator('body')).toHaveAttribute('data-played', 'true');
     });
   });
 

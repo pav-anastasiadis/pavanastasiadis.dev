@@ -44,6 +44,7 @@ interface BlogImmersePreference {
 
 const STORAGE_KEY = 'blog-immerse';
 const SOUNDCLOUD_TRACK_URL = 'https://soundcloud.com/richarddjames/xtal';
+const PLAYER_SRC = `https://w.soundcloud.com/player/?url=${encodeURIComponent(SOUNDCLOUD_TRACK_URL)}&auto_play=false&show_artwork=false&show_comments=false&show_user=false&show_reposts=false&visual=false`;
 const SAVE_INTERVAL_MS = 1000;
 
 // sessionStorage survives reloads and navigation, and clears when the tab closes.
@@ -99,6 +100,9 @@ export default function BlogImmerse({ children, mode = 'spotlight' }: BlogImmers
   useEffect(() => {
     function initWidget() {
       if (!iframeRef.current || widgetRef.current) return;
+
+      // The player announces READY once. Load it only now, when the API can hear it.
+      iframeRef.current.src = PLAYER_SRC;
       const widget = window.SC!.Widget(iframeRef.current);
       widgetRef.current = widget;
 
@@ -238,8 +242,6 @@ export default function BlogImmerse({ children, mode = 'spotlight' }: BlogImmers
     }
   }
 
-  const iframeSrc = `https://w.soundcloud.com/player/?url=${encodeURIComponent(SOUNDCLOUD_TRACK_URL)}&auto_play=false&show_artwork=false&show_comments=false&show_user=false&show_reposts=false&visual=false`;
-
   return (
     <div
       data-testid="immerse-wrapper"
@@ -252,7 +254,6 @@ export default function BlogImmerse({ children, mode = 'spotlight' }: BlogImmers
         ref={iframeRef}
         data-testid="immerse-audio-iframe"
         className="immerse-iframe-hidden"
-        src={iframeSrc}
         allow="autoplay; encrypted-media"
         title="Background music"
         tabIndex={-1}
